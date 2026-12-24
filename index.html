@@ -873,5 +873,17 @@ if(!S.g3){S.gd={};S.g3=1}
 setInterval(()=>{const k=grp(tab);if(!ZG[k]||cur||ac.l||$('#ov')||$('#tsp')||$('#tbb')||(S.gd||{})[k])return;guide(k);S.gd=S.gd||{};S.gd[k]=1;save()},600);
 render();
 </script>
+<script>
+/* v2.9: прогрес у хмарі Telegram (CloudStorage). Щоденник і письмові відповіді лишаються на телефоні. */
+(()=>{const C=tg&&tg.CloudStorage;if(!C||!tg.isVersionAtLeast('6.9')||localStorage.getItem('mm_p'))return;
+const get=k=>new Promise((ok,no)=>C.getItem(k,(e,v)=>e?no(e):ok(v)));
+const set=(k,v)=>new Promise((ok,no)=>C.setItem(k,v,e=>e?no(e):ok()));
+let sent=0,slot='a',busy=0,ready=0;
+const load=async()=>{try{const m=JSON.parse(await get('m')||'null');if(m){slot=m.s;if(m.ts>ts0){let j='';for(let i=0;i<m.n;i++)j+=await get(m.s+i);
+Object.assign(S,JSON.parse(j));S.ts=m.ts;sent=m.ts;localStorage.setItem(PK(),JSON.stringify(S));fixProf();render();const o=document.querySelector('#ov');if(o&&S.seen)o.remove()}}ready=1}catch(e){setTimeout(load,5000)}};
+const up=async()=>{if(!ready||busy||!S.ts||S.ts===sent||localStorage.getItem('mm_p'))return;busy=1;try{const ts=S.ts,j=JSON.stringify(pubState()),s=slot==='a'?'b':'a',n=Math.ceil(j.length/4000);
+for(let i=0;i<n;i++)await set(s+i,j.slice(i*4000,(i+1)*4000));await set('m',JSON.stringify({ts,n,s}));slot=s;sent=ts}catch(e){}busy=0};
+load();setInterval(up,3000);document.addEventListener('visibilitychange',up)})();
+</script>
 </body>
 </html>
