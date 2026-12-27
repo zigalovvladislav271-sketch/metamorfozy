@@ -388,12 +388,12 @@ function saveW(id,i){const el=[...document.querySelectorAll('.wa')];if(!el.lengt
  const a=el.map(e=>e.value.trim());S.wk=S.wk||{};const k=id+'|'+i;
  if(a.some(Boolean)){const o=S.wk[k]||{d:today()};o.u=today();o.a=a;o.q=w.qs.map(x=>x.q);o.t=w.t;o.k=w.k;o.l=D.lessons[id].t;S.wk[k]=o}else delete S.wk[k]}
 function delW(k){if(confirm('Видалити цю роботу?')){delete S.wk[k];save();render()}}
-let wfk='all';
+let wfk='written';
 function worksV(){
- const E=Object.entries(S.wk||{}).map(([key,o])=>Object.assign({key},o)).filter(o=>wfk=='all'||o.k==wfk).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||'').localeCompare(a.u||''));
- const chips=[['all','Усі'],['written','Письмові'],['anti','Антизрив']].map(a=>`<button class="chip ${wfk==a[0]?'on':''}" onclick="wfk='${a[0]}';render()">${a[1]}</button>`).join('');
+ const E=Object.entries(S.wk||{}).map(([key,o])=>Object.assign({key},o)).filter(o=>o.k==wfk).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||'').localeCompare(a.u||''));
+ const chips=[['written','Письмові'],['anti','Антизрив']].map(a=>`<button class="chip ${wfk==a[0]?'on':''}" onclick="wfk='${a[0]}';render()">${a[1]}</button>`).join('');
  let h=`<h1>Мої роботи</h1><p class="mu">Письмові роботи й антизрив зберігаються тут за датами. Відповідаєш у розділах етапу, а все збирається саме.</p><div class="hs">${chips}</div>`;
- if(!E.length)h+=`<div class="card"><p class="mu">Поки порожньо. Відкрий розділ етапу: там, де є питання, з’являться поля для відповідей.</p><button class="btn sm" onclick="wv='stages';render()">До розділів етапу</button></div>`;
+ if(!E.length)h+=`<div class="card"><p class="mu">У цьому списку поки порожньо. Відкрий розділ етапу: там, де є питання, з’являться поля для відповідей.</p><button class="btn sm" onclick="wv='stages';render()">До розділів етапу</button></div>`;
  let last=null;E.forEach(o=>{if(o.d!==last){h+=`<h2 class="dh">${dLong(o.d)}</h2>`;last=o.d}
   const ks=o.key.split('|');
   h+=`<details class="card wk"><summary><span class="bdg ${o.k}">${o.k=='anti'?'Антизрив':'Письмова'}</span> <b>${esc(o.t||'Робота')}</b><span class="mu" style="display:block">${esc(o.l||'')}${o.u&&o.u!=o.d?' · оновлено '+dLong(o.u):''}</span></summary>${(o.q||[]).map((q,j)=>o.a[j]?`<p class="qq">${esc(q)}</p><p class="aa">${esc(o.a[j])}</p>`:'').join('')}<div class="row"><button class="btn sm sec" onclick="openL('${ks[0]}',${ks[1]})">Редагувати в уроці</button><button class="btn sm sec" onclick="delW('${o.key}')">Видалити</button></div></details>`});
@@ -501,7 +501,8 @@ function dev(){const tabs=`<div class="seg">${[['en','Записи'],['an','Ан
 /* ---------- Старт ---------- */
 D.practices.forEach(p=>{p.n=parse(p.text);p.n=p.n.steps.length+(p.n.intro?1:0)});
 fixProf();if(S.profile&&!S.seen){S.seen=true;save()}render();pull();
-const firstRun=()=>{if(!S.seen&&!$('#tr'))pathSheet()};
+window.cloudReady=0;
+const firstRun=()=>{window.cloudReady=1;if(!S.seen&&!S.profile&&!$('#tr'))pathSheet()};
 </script>
 <style>
 #app h1{font-size:30px;line-height:1.15;border-left:6px solid #ff8a1f;padding-left:12px}
@@ -902,9 +903,16 @@ dev=function(){if(wr&&!ADT.includes(wr))return form();if(dv=='an')dv='en';
 moveOldAn();render();
 </script>
 <script>
+/* v3.1: інструкція кожного розділу з'являється один раз */
+const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
+setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.1</p>')};
+render();
+</script>
+<script>
 /* v2.9: прогрес у хмарі Telegram (CloudStorage). Щоденник і письмові відповіді лишаються на телефоні. */
 (()=>{const C=tg&&tg.CloudStorage;if(!C||!tg.isVersionAtLeast('6.9')||localStorage.getItem('mm_p')){firstRun();return}
-setTimeout(firstRun,4000);
+setTimeout(firstRun,6000);
 const get=k=>new Promise((ok,no)=>C.getItem(k,(e,v)=>e?no(e):ok(v)));
 const set=(k,v)=>new Promise((ok,no)=>C.setItem(k,v,e=>e?no(e):ok()));
 let sent=0,slot='a',busy=0,ready=0;
