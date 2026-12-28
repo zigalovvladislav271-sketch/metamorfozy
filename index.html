@@ -906,7 +906,7 @@ moveOldAn();render();
 /* v3.1: інструкція кожного розділу з'являється один раз */
 const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
 setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
-const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.3</p>')};
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.4</p>')};
 render();
 </script>
 <script>
@@ -1009,6 +1009,23 @@ function save5(id){const k=id.split(':')[2],x=items5(k)[+id.split(':')[3]],v={},
 if(textual)S.wk[id]={d:(S.wk[id]||{}).d||today(),u:today(),v,q,a,t:x.t,k:k=='t'?'anti':'written',l:'Вогонь'};else delete S.wk[id];open=null;save();redraw()}
 const ol5=openL;openL=function(id,i){const p=String(id).split(':');if(p[0]=='m'&&p[1]=='5'){cs=5;ck=p[2]=='t'?'anti':'work';open=id;wv='stages';go('way');const c=$('#cat');if(c)c.scrollIntoView();return}return ol5.apply(this,arguments)};
 render();
+</script>
+<script>
+/* v3.4: план і звички вгорі, кольори етапів, свіжа версія без кешу */
+const VER='3.4';
+const h3=home;home=function(){if(hv)return h3();const full=h3(),i=full.indexOf('<h2>Працюю над собою</h2>');if(i<0)return full;const P=S.plans[today()]||[];
+const nav=`<div class="quick">${[['plan','📝','План дня',P.length?P.filter(p=>p.r=='+').length+'/'+P.length:'до 7'],['hab','🌱','Звички',S.hab.length?S.hab.filter(h=>h.d[today()]).length+'/'+S.hab.length:'обрати'],['rem','🔔','Нагадування','і стани']].map(a=>`<button onclick="hv='${a[0]}';render();scrollTo(0,0)"><i>${a[1]}</i><b>${a[2]}</b><span>${a[3]}</span></button>`).join('')}</div>`;
+return nav+full.slice(0,i)};
+const STCOL={'Тінь':'#7c83a6','Іскра':'#ffc233','Тепло':'#ff7a1a','Світло':'#ffe98a','Вогонь':'#ff453a','Відродження':'#34d399'};
+document.head.insertAdjacentHTML('beforeend',`<style>.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.quick button{background:#8881;border:1px solid #ff8a1f66;border-radius:16px;padding:12px 4px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}.quick i{font-style:normal;font-size:22px}.quick b{font-size:13px}.quick span{font-size:12px;opacity:.6}
+.chip[data-st]{border:1.5px solid var(--st)!important}.chip[data-st]:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--st);margin-right:7px}.chip[data-st].on{background:var(--st)!important;color:#111!important}.chip[data-st].on:before{background:#111}
+.stseg{display:flex;gap:4px;margin:10px 0}.stseg i{flex:1;height:8px;border-radius:4px;opacity:.3}.stseg i.on{opacity:1;box-shadow:0 0 10px currentColor}.stdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}</style>`);
+function paint(){const names=Object.keys(STCOL);
+document.querySelectorAll('#app .chip:not([data-st])').forEach(c=>{const n=names.find(x=>c.textContent.trim().endsWith(x));if(n){c.dataset.st=n;c.style.setProperty('--st',STCOL[n]);c.textContent=n}});
+document.querySelectorAll('#app h1:not([data-st]),#app h2:not([data-st])').forEach(h=>{const m=h.textContent.match(/Етап (\d)\. (\S+)/);if(!m||!STCOL[m[2]])return;h.dataset.st=1;const k=names.indexOf(m[2]);h.innerHTML=`<span class="stdot" style="background:${STCOL[m[2]]}"></span>Етап ${m[1]}. ${m[2]}`;h.insertAdjacentHTML('beforebegin',`<div class="stseg">${names.map((x,j)=>`<i class="${j==k?'on':''}" style="background:${STCOL[x]};color:${STCOL[x]}" title="${x}"></i>`).join('')}</div>`)})}
+new MutationObserver(paint).observe(document.getElementById('app'),{childList:true,subtree:true});
+if(location.protocol=='https:')fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
+render();paint();
 </script>
 </body>
 </html>
