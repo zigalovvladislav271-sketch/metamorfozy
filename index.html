@@ -906,7 +906,7 @@ moveOldAn();render();
 /* v3.1: інструкція кожного розділу з'являється один раз */
 const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
 setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
-const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.5</p>')};
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.6</p>')};
 render();
 </script>
 <script>
@@ -1012,7 +1012,7 @@ render();
 </script>
 <script>
 /* v3.4: план і звички вгорі, кольори етапів, свіжа версія без кешу */
-const VER='3.5';
+const VER='3.6';
 const h3=home;home=function(){if(hv)return h3();const full=h3(),i=full.indexOf('<h2>Працюю над собою</h2>');if(i<0)return full;const P=S.plans[today()]||[];
 const nav=`<div class="quick">${[['plan','📝','План дня',P.length?P.filter(p=>p.r=='+').length+'/'+P.length:'до 7'],['hab','🌱','Звички',S.hab.length?S.hab.filter(h=>h.d[today()]).length+'/'+S.hab.length:'обрати'],['rem','🔔','Нагадування','і стани']].map(a=>`<button onclick="hv='${a[0]}';render();scrollTo(0,0)"><i>${a[1]}</i><b>${a[2]}</b><span>${a[3]}</span></button>`).join('')}</div>`;
 return nav+full.slice(0,i)};
@@ -1025,6 +1025,8 @@ document.querySelectorAll('#app .chip:not([data-st])').forEach(c=>{const n=names
 document.querySelectorAll('#app h1:not([data-st]),#app h2:not([data-st])').forEach(h=>{const m=h.textContent.match(/Етап (\d)\. (\S+)/);if(!m||!STCOL[m[2]])return;h.dataset.st=1;const k=names.indexOf(m[2]);h.innerHTML=`<span class="stdot" style="background:${STCOL[m[2]]}"></span>Етап ${m[1]}. ${m[2]}`;h.insertAdjacentHTML('beforebegin',`<div class="stseg">${names.map((x,j)=>`<i class="${j==k?'on':''}" style="background:${STCOL[x]};color:${STCOL[x]}" title="${x}"></i>`).join('')}</div>`)})}
 new MutationObserver(paint).observe(document.getElementById('app'),{childList:true,subtree:true});
 if(location.protocol=='https:')fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
+render();paint();
+const cat6=catalog;catalog=function(){return cat6().replace('</h2>',`</h2><p class="mu">Версія ${VER}. Натисни на роботу, і поля відкриються під нею.</p>`)};
 render();paint();
 </script>
 </body>
