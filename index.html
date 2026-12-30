@@ -906,7 +906,7 @@ moveOldAn();render();
 /* v3.1: інструкція кожного розділу з'являється один раз */
 const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
 setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
-const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.6</p>')};
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.8</p>')};
 render();
 </script>
 <script>
@@ -1012,7 +1012,7 @@ render();
 </script>
 <script>
 /* v3.4: план і звички вгорі, кольори етапів, свіжа версія без кешу */
-const VER='3.6';
+const VER='3.8';
 const h3=home;home=function(){if(hv)return h3();const full=h3(),i=full.indexOf('<h2>Працюю над собою</h2>');if(i<0)return full;const P=S.plans[today()]||[];
 const nav=`<div class="quick">${[['plan','📝','План дня',P.length?P.filter(p=>p.r=='+').length+'/'+P.length:'до 7'],['hab','🌱','Звички',S.hab.length?S.hab.filter(h=>h.d[today()]).length+'/'+S.hab.length:'обрати'],['rem','🔔','Нагадування','і стани']].map(a=>`<button onclick="hv='${a[0]}';render();scrollTo(0,0)"><i>${a[1]}</i><b>${a[2]}</b><span>${a[3]}</span></button>`).join('')}</div>`;
 return nav+full.slice(0,i)};
@@ -1020,14 +1020,65 @@ const STCOL={'Тінь':'#7c83a6','Іскра':'#ffc233','Тепло':'#ff7a1a',
 document.head.insertAdjacentHTML('beforeend',`<style>.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.quick button{background:#8881;border:1px solid #ff8a1f66;border-radius:16px;padding:12px 4px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}.quick i{font-style:normal;font-size:22px}.quick b{font-size:13px}.quick span{font-size:12px;opacity:.6}
 .chip[data-st]{border:1.5px solid var(--st)!important}.chip[data-st]:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--st);margin-right:7px}.chip[data-st].on{background:var(--st)!important;color:#111!important}.chip[data-st].on:before{background:#111}
 .stseg{display:flex;gap:4px;margin:10px 0}.stseg i{flex:1;height:8px;border-radius:4px;opacity:.3}.stseg i.on{opacity:1;box-shadow:0 0 10px currentColor}.stdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}</style>`);
-function paint(){const names=Object.keys(STCOL);
-document.querySelectorAll('#app .chip:not([data-st])').forEach(c=>{const n=names.find(x=>c.textContent.trim().endsWith(x));if(n){c.dataset.st=n;c.style.setProperty('--st',STCOL[n]);c.textContent=n}});
-document.querySelectorAll('#app h1:not([data-st]),#app h2:not([data-st])').forEach(h=>{const m=h.textContent.match(/Етап (\d)\. (\S+)/);if(!m||!STCOL[m[2]])return;h.dataset.st=1;const k=names.indexOf(m[2]);h.innerHTML=`<span class="stdot" style="background:${STCOL[m[2]]}"></span>Етап ${m[1]}. ${m[2]}`;h.insertAdjacentHTML('beforebegin',`<div class="stseg">${names.map((x,j)=>`<i class="${j==k?'on':''}" style="background:${STCOL[x]};color:${STCOL[x]}" title="${x}"></i>`).join('')}</div>`)})}
+const fig=j=>`<img class="stfig${j==5?' re':''}" src="${D.sp[Math.min(j,4)]}" alt="">`;
+function paint(){emo();const names=Object.keys(STCOL);
+document.querySelectorAll('#app .chip:not([data-st])').forEach(c=>{const n=names.find(x=>c.textContent.trim().endsWith(x));if(n){c.dataset.st=n;c.style.setProperty('--st',STCOL[n]);c.innerHTML=fig(names.indexOf(n))+n}});
+document.querySelectorAll('#app h1:not([data-st]),#app h2:not([data-st])').forEach(h=>{const m=h.textContent.match(/Етап (\d)\. (\S+)/);if(!m||!STCOL[m[2]])return;h.dataset.st=1;const k=names.indexOf(m[2]);h.innerHTML=`${fig(k)}Етап ${m[1]}. ${m[2]}`;h.insertAdjacentHTML('beforebegin',`<div class="stseg">${names.map((x,j)=>`<i class="${j==k?'on':''}" style="background:${STCOL[x]};color:${STCOL[x]}" title="${x}"></i>`).join('')}</div>`)})}
 new MutationObserver(paint).observe(document.getElementById('app'),{childList:true,subtree:true});
 if(location.protocol=='https:')fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 render();paint();
 const cat6=catalog;catalog=function(){return cat6().replace('</h2>',`</h2><p class="mu">Версія ${VER}. Натисни на роботу, і поля відкриються під нею.</p>`)};
 render();paint();
+
+/* v3.7: фігурки етапів і кольорові значки в заголовках */
+function emo(){document.querySelectorAll('#app h1,#app h2,#app h3').forEach(h=>[...h.childNodes].forEach(t=>{if(t.nodeType!=3)return;const r=/(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)/u;if(!r.test(t.data))return;const f=document.createDocumentFragment();t.data.split(r).forEach((x,i)=>{if(!x)return;if(i%2){const e=document.createElement('span');e.className='emo';e.textContent=x;f.appendChild(e)}else f.appendChild(document.createTextNode(x))});t.replaceWith(f)}))}
+document.head.insertAdjacentHTML('beforeend',`<style>#app .emo{-webkit-text-fill-color:initial;color:initial;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.chip[data-st]:before{display:none!important}.chip[data-st]{display:inline-flex;align-items:center;gap:6px}.chip[data-st].on{background:color-mix(in srgb,var(--st) 28%,transparent)!important;color:inherit!important;box-shadow:0 0 10px var(--st)}
+.stfig{height:22px;width:auto;max-width:34px;object-fit:contain}h1 .stfig,h2 .stfig{height:36px;max-width:52px;vertical-align:middle;margin-right:8px}.stfig.re{filter:hue-rotate(110deg)}</style>`);
+render();paint();
+</script>
+<script>
+/* v3.8: світла й темна теми, зручність */
+PRIV.push('draft');S.draft=S.draft||{};
+const WA=window.Telegram&&window.Telegram.WebApp,mq=matchMedia('(prefers-color-scheme: light)');
+const TH={auto:['🌓','Авто'],light:['☀️','Світла'],dark:['🌙','Темна']};
+function theme(){const m=S.theme||'auto',l=m=='light'||m=='auto'&&(WA&&WA.colorScheme?WA.colorScheme=='light':mq.matches);document.documentElement.dataset.th=l?'light':'dark';try{const c=l?'#f7f4ef':'#09090a';WA.setHeaderColor(c);WA.setBackgroundColor(c)}catch(e){}const b=document.getElementById('thb');if(b)b.textContent=TH[m][0]+' '+TH[m][1]}
+const thb=document.createElement('button');thb.id='thb';thb.onclick=()=>{const k=Object.keys(TH);S.theme=k[(k.indexOf(S.theme||'auto')+1)%3];save();theme()};
+if(WA&&WA.onEvent)WA.onEvent('themeChanged',theme);mq.addEventListener&&mq.addEventListener('change',theme);
+const L_='html[data-th=light]';
+document.head.insertAdjacentHTML('beforeend',`<style>
+#thb{position:absolute;right:16px;top:14px;z-index:5;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:7px 12px;font:600 12px/1 inherit;font-family:inherit}
+#app{position:relative}#app .card,#app .item{border-radius:20px}
+#app button{transition:transform .12s}#app button:active{transform:scale(.97)}
+#app button.item{position:relative;padding-right:40px}#app button.item:after{content:'›';position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--or)}
+#app button.item.opened{border-color:var(--or)}#app button.item.opened:after{content:'−'}
+#app textarea,#app input:not([type=range]),#app select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--tx);background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+#app textarea:focus,#app input:focus{outline:0;border-color:var(--or)}
+.wq{display:block;margin:0 0 16px}.wq span{display:block;margin-bottom:6px;font-weight:600}
+${L_}{--bg:#f7f4ef;--card:#fff;--card2:#f4efe7;--tx:#1f1b17;--mu:#736b62;--or:#e46705;--or2:#c2540a;--line:rgba(70,45,20,.12);--ok:#178a52;color-scheme:light}
+${L_} body{background:radial-gradient(130% 50% at 50% -8%,#ffe7cf 0%,#f9f5ef 55%,#f5f1ea 100%) fixed;color:var(--tx)}
+${L_} body:before,${L_} body:after{opacity:.25}
+${L_} #app .card,${L_} #app .item,${L_} #app .seg,${L_} #app .chip,${L_} #app .btn.sec,${L_} #app .quick button,${L_} #tr>div,${L_} #ov>div{background:#fff;color:var(--tx);border-color:var(--line);box-shadow:0 6px 20px rgba(90,55,20,.07)}
+${L_} #app .card.glow,${L_} #app .card.way{background:linear-gradient(150deg,#fff1e2,#fff 65%);border-color:#f3d3b0}
+${L_} #app h1{background:none;color:var(--tx);-webkit-text-fill-color:var(--tx)}
+${L_} #app .seg button.on,${L_} #app .btn:not(.sec){background:linear-gradient(135deg,#f47a12,#ff9a3d);color:#fff}
+${L_} nav,${L_} #nav{background:rgba(255,255,255,.94)!important;border-color:var(--line)!important}${L_} nav button.on{background:#ffe6cc!important;color:#c2540a!important}
+${L_} .lg{background:#1f1914;border-radius:14px;padding:6px 12px;box-sizing:content-box}
+${L_} .chip[data-st].on{background:color-mix(in srgb,var(--st) 28%,#fff)!important}
+</style>`);
+function ux(){const A=document.getElementById('app');if(!thb.isConnected){A.prepend(thb);theme()}
+A.querySelectorAll('button.item[onclick*="redraw"]').forEach(b=>b.classList.toggle('opened',!!wkOpen&&b.getAttribute('onclick').includes("'"+wkOpen+"'")));
+if(wkOpen)A.querySelectorAll('.wm:not([data-d])').forEach((e,i)=>{e.dataset.d=1;const d=(S.draft[wkOpen]||{})[e.dataset.k||i];if(d!=null)e.value=d});
+if(A.querySelector('[data-ux]'))return;
+const q=s=>A.querySelector(s);
+if(tab=='home'&&!hv){const n=q('.quick'),t=q('h1');if(n&&t){n.dataset.ux=1;t.after(n);const now=[...A.querySelectorAll(':scope>.card')].find(c=>c.textContent.trim().startsWith('Мені зараз'));if(now)n.after(now)}}
+if(tab=='way'){const r=q('details.rec'),seg=q(':scope>.seg');if(r)r.remove();const co=[...A.querySelectorAll(':scope>button')].find(b=>b.textContent.includes('співзалежність'));if(co){co.dataset.ux=1;A.append(co)}if(seg)seg.dataset.ux=1}}
+document.addEventListener('input',e=>{const t=e.target;if(!wkOpen||!t.classList.contains('wm'))return;const i=t.dataset.k||[...document.querySelectorAll('.wm')].indexOf(t);(S.draft[wkOpen]=S.draft[wkOpen]||{})[i]=t.value;save()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.getAttribute('onclick')||'';
+const s=c.match(/^(saveM|save5)\('([^']+)'\)/);if(s){delete S.draft[s[2]];save();return}
+if(c.includes('redraw()')&&b.classList.contains('item')&&wkOpen){const o=document.querySelector('#app .item.opened');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}});
+new MutationObserver(ux).observe(document.getElementById('app'),{childList:true,subtree:true});
+theme();render();ux();theme();
 </script>
 </body>
 </html>
