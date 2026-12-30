@@ -906,7 +906,7 @@ moveOldAn();render();
 /* v3.1: інструкція кожного розділу з'являється один раз */
 const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
 setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
-const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.8</p>')};
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.9</p>')};
 render();
 </script>
 <script>
@@ -1012,7 +1012,7 @@ render();
 </script>
 <script>
 /* v3.4: план і звички вгорі, кольори етапів, свіжа версія без кешу */
-const VER='3.8';
+const VER='3.9';
 const h3=home;home=function(){if(hv)return h3();const full=h3(),i=full.indexOf('<h2>Працюю над собою</h2>');if(i<0)return full;const P=S.plans[today()]||[];
 const nav=`<div class="quick">${[['plan','📝','План дня',P.length?P.filter(p=>p.r=='+').length+'/'+P.length:'до 7'],['hab','🌱','Звички',S.hab.length?S.hab.filter(h=>h.d[today()]).length+'/'+S.hab.length:'обрати'],['rem','🔔','Нагадування','і стани']].map(a=>`<button onclick="hv='${a[0]}';render();scrollTo(0,0)"><i>${a[1]}</i><b>${a[2]}</b><span>${a[3]}</span></button>`).join('')}</div>`;
 return nav+full.slice(0,i)};
@@ -1065,6 +1065,8 @@ ${L_} #app .seg button.on,${L_} #app .btn:not(.sec){background:linear-gradient(1
 ${L_} nav,${L_} #nav{background:rgba(255,255,255,.94)!important;border-color:var(--line)!important}${L_} nav button.on{background:#ffe6cc!important;color:#c2540a!important}
 ${L_} .lg{background:#1f1914;border-radius:14px;padding:6px 12px;box-sizing:content-box}
 ${L_} .chip[data-st].on{background:color-mix(in srgb,var(--st) 28%,#fff)!important}
+html[data-th=light] #app .hero{background:linear-gradient(135deg,#f47a12,#ff9a3d)!important;border-color:transparent}html[data-th=light] #app .hero,html[data-th=light] #app .hero *{color:#fff!important;-webkit-text-fill-color:#fff}html[data-th=light] .bar{background:#eadfd2!important}
+html[data-th=light] #app [style*="background:#1"]{background:#fff1e2!important;border-color:#f3c99c!important}
 </style>`);
 function ux(){const A=document.getElementById('app');if(!thb.isConnected){A.prepend(thb);theme()}
 A.querySelectorAll('button.item[onclick*="redraw"]').forEach(b=>b.classList.toggle('opened',!!wkOpen&&b.getAttribute('onclick').includes("'"+wkOpen+"'")));
@@ -1079,6 +1081,19 @@ const s=c.match(/^(saveM|save5)\('([^']+)'\)/);if(s){delete S.draft[s[2]];save()
 if(c.includes('redraw()')&&b.classList.contains('item')&&wkOpen){const o=document.querySelector('#app .item.opened');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}});
 new MutationObserver(ux).observe(document.getElementById('app'),{childList:true,subtree:true});
 theme();render();ux();theme();
+</script>
+<script>
+/* v3.9: спрощений «Мій день» */
+let moreOpen=false;
+function slim(){const A=document.getElementById('app');if(tab!='home'||hv||A.querySelector('.more'))return;
+const kids=[...A.children],now=kids.find(c=>c.matches('.card')&&c.textContent.trim().startsWith('Мені зараз')),step=kids.find(c=>c.matches('.card.way')),nav=A.querySelector('.quick'),h=A.querySelector('h1');if(!now||!h||!nav)return;
+const due=kids.filter(c=>c.matches('button.item')&&c.textContent.includes('🔔'));
+h.after(...due,now,...(step?[step]:[]),nav);
+const d=document.createElement('details');d.className='card more';d.open=moreOpen;d.innerHTML='<summary>Більше: настрій, роздуми, аудіо, лічильник днів</summary>';
+d.ontoggle=()=>moreOpen=d.open;const keep=new Set([thb,h,now,step,nav,...due]);
+[...A.children].forEach(c=>{if(!keep.has(c)&&!c.matches('.top,.brand'))d.appendChild(c)});A.append(d)}
+document.head.insertAdjacentHTML('beforeend','<style>#app .more>summary{font-weight:700;cursor:pointer;padding:4px 0;list-style:none}#app .more>summary:after{content:" ▾";color:var(--or)}#app .more[open]>summary:after{content:" ▴"}#app .more .card{box-shadow:none}</style>');
+new MutationObserver(slim).observe(document.getElementById('app'),{childList:true,subtree:true});slim();
 </script>
 </body>
 </html>
