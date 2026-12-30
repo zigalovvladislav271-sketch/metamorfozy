@@ -906,7 +906,7 @@ moveOldAn();render();
 /* v3.1: інструкція кожного розділу з'являється один раз */
 const g31=guide;guide=function(k){g31(k);S.gd=S.gd||{};S.gd[k]=1;save()};
 setInterval(()=>{const k=grp(tab);if(!window.cloudReady||!S.seen||cur||ac.l||!ZG[k]||(S.gd||{})[k]||$('#ov')||$('#tr')||$('#sh'))return;guide(k)},600);
-const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 3.9</p>')};
+const r31=render;render=function(){r31();if(tab=='home')$('#app').insertAdjacentHTML('beforeend','<p class="small" style="opacity:.5;text-align:center">версія 4.0</p>')};
 render();
 </script>
 <script>
@@ -1012,7 +1012,7 @@ render();
 </script>
 <script>
 /* v3.4: план і звички вгорі, кольори етапів, свіжа версія без кешу */
-const VER='3.9';
+const VER='4.0';
 const h3=home;home=function(){if(hv)return h3();const full=h3(),i=full.indexOf('<h2>Працюю над собою</h2>');if(i<0)return full;const P=S.plans[today()]||[];
 const nav=`<div class="quick">${[['plan','📝','План дня',P.length?P.filter(p=>p.r=='+').length+'/'+P.length:'до 7'],['hab','🌱','Звички',S.hab.length?S.hab.filter(h=>h.d[today()]).length+'/'+S.hab.length:'обрати'],['rem','🔔','Нагадування','і стани']].map(a=>`<button onclick="hv='${a[0]}';render();scrollTo(0,0)"><i>${a[1]}</i><b>${a[2]}</b><span>${a[3]}</span></button>`).join('')}</div>`;
 return nav+full.slice(0,i)};
@@ -1025,7 +1025,7 @@ function paint(){emo();const names=Object.keys(STCOL);
 document.querySelectorAll('#app .chip:not([data-st])').forEach(c=>{const n=names.find(x=>c.textContent.trim().endsWith(x));if(n){c.dataset.st=n;c.style.setProperty('--st',STCOL[n]);c.innerHTML=fig(names.indexOf(n))+n}});
 document.querySelectorAll('#app h1:not([data-st]),#app h2:not([data-st])').forEach(h=>{const m=h.textContent.match(/Етап (\d)\. (\S+)/);if(!m||!STCOL[m[2]])return;h.dataset.st=1;const k=names.indexOf(m[2]);h.innerHTML=`${fig(k)}Етап ${m[1]}. ${m[2]}`;h.insertAdjacentHTML('beforebegin',`<div class="stseg">${names.map((x,j)=>`<i class="${j==k?'on':''}" style="background:${STCOL[x]};color:${STCOL[x]}" title="${x}"></i>`).join('')}</div>`)})}
 new MutationObserver(paint).observe(document.getElementById('app'),{childList:true,subtree:true});
-if(location.protocol=='https:')fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
+if(location.protocol=='https:')fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1])){const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{});
 render();paint();
 const cat6=catalog;catalog=function(){return cat6().replace('</h2>',`</h2><p class="mu">Версія ${VER}. Натисни на роботу, і поля відкриються під нею.</p>`)};
 render();paint();
@@ -1094,6 +1094,25 @@ d.ontoggle=()=>moreOpen=d.open;const keep=new Set([thb,h,now,step,nav,...due]);
 [...A.children].forEach(c=>{if(!keep.has(c)&&!c.matches('.top,.brand'))d.appendChild(c)});A.append(d)}
 document.head.insertAdjacentHTML('beforeend','<style>#app .more>summary{font-weight:700;cursor:pointer;padding:4px 0;list-style:none}#app .more>summary:after{content:" ▾";color:var(--or)}#app .more[open]>summary:after{content:" ▴"}#app .more .card{box-shadow:none}</style>');
 new MutationObserver(slim).observe(document.getElementById('app'),{childList:true,subtree:true});slim();
+</script>
+<script>
+/* v4.0: вибір теми, логотип без рамки, нагадування в Telegram */
+document.head.insertAdjacentHTML('beforeend',`<style>html[data-th=light] .lg{background:none!important;padding:0!important}
+#thm{position:absolute;right:16px;top:50px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 32px #0004;display:flex;flex-direction:column}
+#thm button{background:none;border:0;color:var(--tx);font:inherit;text-align:left;padding:10px 14px}#thm button.on{color:var(--or);font-weight:700}</style>`);
+/* тема: зрозуміле меню замість перемикання по колу */
+const tgDark=()=>WA&&WA.themeParams&&WA.themeParams.bg_color?WA.colorScheme=='dark':!mq.matches;
+theme=function(){const m=S.theme||'auto',l=m=='light'||m=='auto'&&!tgDark();document.documentElement.dataset.th=l?'light':'dark';try{const c=l?'#f7f4ef':'#09090a';WA.setHeaderColor(c);WA.setBackgroundColor(c)}catch(e){}thb.textContent=TH[m][0]+' '+TH[m][1];logo()};
+thb.onclick=()=>{const old=document.getElementById('thm');if(old)return old.remove();const d=document.createElement('div');d.id='thm';Object.keys(TH).forEach(k=>{const b=document.createElement('button');b.textContent=TH[k][0]+' '+(k=='auto'?'Авто, як у Telegram':TH[k][1]);b.className=(S.theme||'auto')==k?'on':'';b.onclick=()=>{S.theme=k;save();d.remove();theme()};d.appendChild(b)});thb.after(d)};
+/* логотип: на світлій темі білі літери стають графітовими, помаранчевий не змінюється */
+const darkLogo={};
+function logo(){const light=document.documentElement.dataset.th=='light';document.querySelectorAll('img.lg').forEach(im=>{if(!im.dataset.o)im.dataset.o=im.src;const o=im.dataset.o;if(!light){if(im.src!=o)im.src=o;return}if(darkLogo[o]){if(im.src!=darkLogo[o])im.src=darkLogo[o];return}const s=new Image();s.onload=()=>{const c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(Math.min(p[i],p[i+1],p[i+2])>150&&Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])<40){p[i]=31;p[i+1]=27;p[i+2]=23}x.putImageData(d,0,0);darkLogo[o]=c.toDataURL();logo()};s.src=o})}
+new MutationObserver(logo).observe(document.getElementById('app'),{childList:true,subtree:true});
+/* нагадування */
+const rem0=remV;remV=function(){return rem0().replace('Поки що з’являються, коли застосунок відкритий. Кожне вмикається окремо.','Увімкни потрібні, вистав час і натисни кнопку нижче. Тоді бот писатиме тобі в Telegram.').replace('<h2>Мої нагадування</h2>','<button class="btn" onclick="toBot()">📨 Надсилати ці перевірки в Telegram</button><p class="mu">У чаті з ботом натисни «Старт», якщо кнопка з’явиться.</p><h2>Мої нагадування</h2><p class="mu">Свої нагадування поки видно лише в застосунку.</p>')};
+function toBot(){const p='r_'+['m','d','e'].map(k=>S.rem.on[k]?S.rem.at[k].replace(':',''):'x').join('_'),u='https://t.me/SelfHelpAssistantBot?start='+p;if(WA&&WA.openTelegramLink){WA.openTelegramLink(u);WA.close&&WA.close()}else location.href=u}
+const gp=new URLSearchParams(location.search).get('check');
+theme();if(/^[mde]$/.test(gp||'')){tab='home';hv='r'+gp;render()}else render();theme();
 </script>
 </body>
 </html>
